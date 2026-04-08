@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://foody-backend-gx91.onrender.com/api'
+  apiUrl: 'https://foody-backend-new.onrender.com/api'
 };
