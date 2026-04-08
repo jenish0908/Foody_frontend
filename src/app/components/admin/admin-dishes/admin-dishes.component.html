@@ -1,0 +1,74 @@
+<div class="admin-dishes">
+  <div class="page-header">
+    <h1>Manage Dishes</h1>
+    <button class="btn btn-primary" (click)="showAddForm = !showAddForm">
+      {{ showAddForm ? 'Cancel' : '+ Add Dish' }}
+    </button>
+  </div>
+
+  <div class="add-form card" *ngIf="showAddForm">
+    <h2>{{ editingDish ? 'Edit Dish' : 'Add New Dish' }}</h2>
+    <form (ngSubmit)="saveDish()">
+      <div class="form-group">
+        <label>Restaurant</label>
+        <select class="form-control" [(ngModel)]="dishForm.restaurant" name="restaurant" required>
+          <option value="">Select Restaurant</option>
+          <option *ngFor="let r of restaurants" [value]="r._id">{{ r.name }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" class="form-control" [(ngModel)]="dishForm.name" name="name" required>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea class="form-control" [(ngModel)]="dishForm.description" name="description" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Image URL</label>
+        <input type="url" class="form-control" [(ngModel)]="dishForm.image" name="image" placeholder="https://example.com/image.jpg">
+        <small class="form-text">Enter the image URL for this dish</small>
+      </div>
+      <div class="form-group">
+        <label>Price</label>
+        <input type="number" class="form-control" [(ngModel)]="dishForm.price" name="price" step="0.01" min="0" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" class="form-control" [(ngModel)]="dishForm.category" name="category">
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" [(ngModel)]="dishForm.isAvailable" name="isAvailable">
+          Available
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </form>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="dishes-grid" *ngIf="!loading && dishes && dishes.length > 0">
+    <div class="dish-card card" *ngFor="let dish of dishes; trackBy: trackByDishId">
+      <div class="dish-image-preview" *ngIf="dish.image">
+        <img [src]="dish.image" [alt]="dish.name" />
+      </div>
+      <h3>{{ dish.name }}</h3>
+      <p class="restaurant-name">{{ dish.restaurant?.name }}</p>
+      <p>{{ dish.description }}</p>
+      <div class="dish-meta">
+        <span class="price">₹ {{ formatPrice(dish.price) }}</span>
+        <span class="status" [ngClass]="dish.isAvailable ? 'available' : 'unavailable'">
+          {{ dish.isAvailable ? 'Available' : 'Unavailable' }}
+        </span>
+      </div>
+      <div class="dish-actions">
+        <button class="btn btn-secondary" (click)="editDish(dish)">Edit</button>
+        <button class="btn btn-danger" (click)="deleteDish(dish._id)">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>

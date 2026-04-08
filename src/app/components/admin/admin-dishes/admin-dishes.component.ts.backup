@@ -1,0 +1,265 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ApiService } from '../../../services/api.service';
+
+@Component({
+  selector: 'app-admin-dishes',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  template: `
+    <div class="admin-dishes">
+      <div class="page-header">
+        <h1>Manage Dishes</h1>
+        <button class="btn btn-primary" (click)="showAddForm = !showAddForm">
+          {{ showAddForm ? 'Cancel' : '+ Add Dish' }}
+        </button>
+      </div>
+
+      <div class="add-form card" *ngIf="showAddForm">
+        <h2>{{ editingDish ? 'Edit Dish' : 'Add New Dish' }}</h2>
+        <form (ngSubmit)="saveDish()">
+          <div class="form-group">
+            <label>Restaurant</label>
+            <select class="form-control" [(ngModel)]="dishForm.restaurant" name="restaurant" required>
+              <option value="">Select Restaurant</option>
+              <option *ngFor="let r of restaurants" [value]="r._id">{{ r.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Name</label>
+            <input type="text" class="form-control" [(ngModel)]="dishForm.name" name="name" required>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-control" [(ngModel)]="dishForm.description" name="description" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Price</label>
+            <input type="number" class="form-control" [(ngModel)]="dishForm.price" name="price" step="0.01" min="0" required>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <input type="text" class="form-control" [(ngModel)]="dishForm.category" name="category">
+          </div>
+          <div class="form-group">
+            <label>
+              <input type="checkbox" [(ngModel)]="dishForm.isAvailable" name="isAvailable">
+              Available
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </form>
+      </div>
+
+      <div class="loading" *ngIf="loading">
+        <div class="spinner"></div>
+      </div>
+
+      <div class="dishes-grid" *ngIf="!loading">
+        <div class="dish-card card" *ngFor="let dish of dishes">
+          <h3>{{ dish.name }}</h3>
+          <p class="restaurant-name">{{ dish.restaurant?.name }}</p>
+          <p>{{ dish.description }}</p>
+          <div class="dish-meta">
+            <span class="price">${{ formatPrice(dish.price) }}</span>
+            <span class="status" [ngClass]="dish.isAvailable ? 'available' : 'unavailable'">
+              {{ dish.isAvailable ? 'Available' : 'Unavailable' }}
+            </span>
+          </div>
+          <div class="dish-actions">
+            <button class="btn btn-secondary" (click)="editDish(dish)">Edit</button>
+            <button class="btn btn-danger" (click)="deleteDish(dish._id)">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `,
+  styles: [`
+    .admin-dishes {
+      max-width: 1200px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+      font-size: 36px;
+      font-family: 'Playfair Display', serif;
+      color: #2c3e50;
+    }
+
+    .add-form {
+      margin-bottom: 32px;
+    }
+
+    .add-form h2 {
+      margin-bottom: 24px;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .dishes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .dish-card h3 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .restaurant-name {
+      color: #ff6b35;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .dish-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0;
+    }
+
+    .price {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ff6b35;
+    }
+
+    .status {
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status.available {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status.unavailable {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .dish-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+  `]
+})
+export class AdminDishesComponent implements OnInit {
+  dishes: any[] = [];
+  restaurants: any[] = [];
+  loading = true;
+  showAddForm = false;
+  editingDish: any = null;
+  dishForm: any = {
+    restaurant: '',
+    name: '',
+    description: '',
+    price: 0,
+    category: '',
+    isAvailable: true
+  };
+
+  constructor(private apiService: ApiService) {}
+
+  ngOnInit() {
+    this.loadDishes();
+    this.loadRestaurants();
+  }
+
+  loadDishes() {
+    this.loading = true;
+    this.apiService.adminGetDishes().subscribe({
+      next: (data) => {
+        this.dishes = data;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error(err);
+        this.loading = false;
+      }
+    });
+  }
+
+  loadRestaurants() {
+    this.apiService.adminGetRestaurants().subscribe({
+      next: (data) => {
+        this.restaurants = data;
+      },
+      error: (err) => console.error(err)
+    });
+  }
+
+  saveDish() {
+    if (this.editingDish) {
+      this.apiService.adminUpdateDish(this.editingDish._id, this.dishForm).subscribe({
+        next: () => {
+          this.loadDishes();
+          this.resetForm();
+        },
+        error: (err) => alert(err.error?.message || 'Failed to update dish')
+      });
+    } else {
+      this.apiService.adminCreateDish(this.dishForm).subscribe({
+        next: () => {
+          this.loadDishes();
+          this.resetForm();
+        },
+        error: (err) => alert(err.error?.message || 'Failed to create dish')
+      });
+    }
+  }
+
+  editDish(dish: any) {
+    this.editingDish = dish;
+    this.dishForm = {
+      restaurant: dish.restaurant._id || dish.restaurant,
+      name: dish.name,
+      description: dish.description,
+      price: dish.price,
+      category: dish.category,
+      isAvailable: dish.isAvailable
+    };
+    this.showAddForm = true;
+  }
+
+  deleteDish(id: string) {
+    if (confirm('Are you sure you want to delete this dish?')) {
+      this.apiService.adminDeleteDish(id).subscribe({
+        next: () => {
+          this.loadDishes();
+        },
+        error: (err) => alert(err.error?.message || 'Failed to delete dish')
+      });
+    }
+  }
+
+  resetForm() {
+    this.dishForm = {
+      restaurant: '',
+      name: '',
+      description: '',
+      price: 0,
+      category: '',
+      isAvailable: true
+    };
+    this.editingDish = null;
+    this.showAddForm = false;
+  }
+
+  formatPrice(price: number): string {
+    return price.toFixed(2);
+  }
+}

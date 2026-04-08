@@ -1,0 +1,55 @@
+<nav class="navbar">
+  <div class="container">
+    <div class="nav-content">
+      <a routerLink="/" class="logo animate-scale-in">
+        <span class="logo-icon">🍔</span>
+        <span class="logo-text">Foody</span>
+      </a>
+      
+      <div class="nav-links">
+        <ng-container *ngIf="!isAuthenticated">
+          <a routerLink="/login" class="nav-link animate-fade-in" style="animation-delay: 0.1s;">Login</a>
+          <a routerLink="/signup" class="btn btn-secondary animate-fade-in" style="animation-delay: 0.2s;">Sign Up</a>
+          <a routerLink="/admin/login" class="btn btn-primary animate-fade-in" style="animation-delay: 0.3s;">Admin Login</a>
+        </ng-container>
+        
+        <ng-container *ngIf="isAuthenticated">
+          <ng-container *ngIf="!isAdmin">
+            <a routerLink="/restaurants" class="nav-link">Restaurants</a>
+            <a routerLink="/cart" class="nav-link cart-link">
+              <span>Cart</span>
+              <span class="cart-badge" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
+            </a>
+            <a routerLink="/orders" class="nav-link">My Orders</a>
+          </ng-container>
+          
+          <ng-container *ngIf="isAdmin">
+            <a routerLink="/admin" class="nav-link">Admin Dashboard</a>
+          </ng-container>
+          
+          <div class="user-menu">
+            <span class="user-name">{{ currentUser?.name }}</span>
+            <button (click)="logout()" class="btn btn-secondary">Logout</button>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category strip — only for logged-in regular users -->
+  <div class="category-strip" *ngIf="isAuthenticated && !isAdmin">
+    <div class="container">
+      <div class="categories">
+        <button
+          *ngFor="let cat of categories"
+          class="category-btn"
+          [class.active]="activeCategory === cat.value"
+          (click)="navigateToCategory(cat.value)"
+        >
+          <span class="cat-icon">{{ cat.icon }}</span>
+          <span class="cat-label">{{ cat.label }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>

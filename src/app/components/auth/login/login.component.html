@@ -1,0 +1,66 @@
+<div class="auth-container">
+  <div class="auth-background">
+    <div class="bg-shape bg-shape-1"></div>
+    <div class="bg-shape bg-shape-2"></div>
+    <div class="bg-shape bg-shape-3"></div>
+  </div>
+  
+  <div class="auth-card animate-scale-in">
+    <div class="auth-header">
+      <div class="auth-icon">🍔</div>
+      <h2 class="auth-title">Welcome Back!</h2>
+      <p class="auth-subtitle">Login to continue ordering delicious food</p>
+    </div>
+    
+    <form (ngSubmit)="onSubmit()" *ngIf="!loading" class="auth-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <div class="input-wrapper">
+          <span class="input-icon">📧</span>
+          <input
+            type="email"
+            id="email"
+            class="form-control"
+            [(ngModel)]="email"
+            name="email"
+            required
+            placeholder="Enter your email"
+          />
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input
+            type="password"
+            id="password"
+            class="form-control"
+            [(ngModel)]="password"
+            name="password"
+            required
+            placeholder="Enter your password"
+          />
+        </div>
+      </div>
+      
+      <div class="alert alert-danger animate-fade-in" *ngIf="error">
+        {{ error }}
+      </div>
+      
+      <button type="submit" class="btn btn-primary btn-block">
+        Login
+      </button>
+    </form>
+    
+    <div class="loading" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Logging in...</p>
+    </div>
+    
+    <p class="auth-footer">
+      Don't have an account? <a routerLink="/signup">Sign up here</a>
+    </p>
+  </div>
+</div>

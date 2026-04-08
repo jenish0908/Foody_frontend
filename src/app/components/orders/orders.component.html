@@ -1,0 +1,60 @@
+<div class="orders-page">
+  <div class="container">
+    <h1 class="page-title">My Orders</h1>
+    
+    <div class="loading" *ngIf="loading">
+      <div class="spinner"></div>
+    </div>
+    
+    <div class="orders-list" *ngIf="!loading && orders && orders.length > 0">
+      <div class="order-card" *ngFor="let order of orders; trackBy: trackByOrderId">
+        <div class="order-header">
+          <div>
+            <h3>{{ order.restaurant.name }}</h3>
+            <p class="order-date">Ordered on {{ formatDate(order.createdAt) }}</p>
+          </div>
+          <div class="order-status" [ngClass]="'status-' + order.status">
+            {{ formatStatus(order.status) }}
+          </div>
+        </div>
+        
+        <div class="order-items">
+          <div class="order-item" *ngFor="let item of order.items">
+            <span>{{ item.dish.name }} x{{ item.quantity }}</span>
+            <span>₹ {{ getItemTotal(item) }}</span>
+          </div>
+        </div>
+        
+        <div class="order-footer">
+          <div class="delivery-address">
+            <strong>Delivery Address:</strong> {{ order.deliveryAddress }}
+          </div>
+
+          <div class="order-note" *ngIf="order.orderNote">
+            <span class="note-icon">📝</span>
+            <div>
+              <strong>Your note:</strong> {{ order.orderNote }}
+            </div>
+          </div>
+
+          <div class="delivery-person" *ngIf="order.deliveryBoy">
+            <span class="dp-icon">🚴</span>
+            <div>
+              <strong>Delivery Person:</strong> {{ order.deliveryBoy.name }}
+              <span class="dp-phone">&nbsp;|&nbsp;📞 {{ order.deliveryBoy.phone }}</span>
+            </div>
+          </div>
+
+          <div class="order-total">
+            <strong>Total: ₹ {{ formatPrice(order.totalAmount) }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="empty-state" *ngIf="!loading && orders.length === 0">
+      <p>You haven't placed any orders yet.</p>
+      <a routerLink="/restaurants" class="btn btn-primary">Browse Restaurants</a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,79 @@
+<div class="delivery-boys-page">
+  <div class="page-header">
+    <h1 class="page-title">Delivery Boys</h1>
+    <button class="btn btn-primary" (click)="openAddForm()">+ Add Delivery Boy</button>
+  </div>
+
+  <!-- Add / Edit Form -->
+  <div class="form-card card" *ngIf="showForm">
+    <h3>{{ editingId ? 'Edit Delivery Boy' : 'Add Delivery Boy' }}</h3>
+    <div class="form-group">
+      <label>Name *</label>
+      <input type="text" class="form-control" [(ngModel)]="form.name" placeholder="Full name" />
+    </div>
+    <div class="form-group">
+      <label>Phone Number *</label>
+      <input
+        type="tel"
+        class="form-control"
+        [class.input-error]="form.phone.length > 0 && form.phone.length !== 10"
+        [(ngModel)]="form.phone"
+        placeholder="10-digit mobile number"
+        maxlength="10"
+        appDigitsOnly
+        [maxDigits]="10"
+      />
+      <span class="error-text" *ngIf="form.phone.length > 0 && form.phone.length !== 10">
+        Phone number must be exactly 10 digits
+      </span>
+    </div>
+    <div class="form-group" *ngIf="editingId">
+      <label class="checkbox-label">
+        <input type="checkbox" [(ngModel)]="form.isActive" />
+        Active
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-save" (click)="saveDeliveryBoy()">{{ editingId ? 'Update' : 'Add' }}</button>
+      <button class="btn btn-cancel" (click)="cancelForm()">Cancel</button>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading"><div class="spinner"></div></div>
+
+  <div class="table-card card" *ngIf="!loading && deliveryBoys.length > 0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Status</th>
+          <th>Added On</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let boy of deliveryBoys; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ boy.name }}</td>
+          <td>{{ boy.phone }}</td>
+          <td>
+            <span class="badge" [class.badge-active]="boy.isActive" [class.badge-inactive]="!boy.isActive">
+              {{ boy.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>{{ boy.createdAt | date:'mediumDate' }}</td>
+          <td class="actions">
+            <button class="btn-edit" (click)="openEditForm(boy)">Edit</button>
+            <button class="btn-delete" (click)="deleteDeliveryBoy(boy._id)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && deliveryBoys.length === 0">
+    <p>No delivery boys added yet. Click "Add Delivery Boy" to get started.</p>
+  </div>
+</div>

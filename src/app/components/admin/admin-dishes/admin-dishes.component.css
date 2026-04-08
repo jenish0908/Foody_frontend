@@ -1,0 +1,100 @@
+.admin-dishes {
+  max-width: 1200px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  font-size: 36px;
+  font-family: 'Playfair Display', serif;
+  color: #2c3e50;
+}
+
+.add-form {
+  margin-bottom: 32px;
+}
+
+.add-form h2 {
+  margin-bottom: 24px;
+  font-family: 'Playfair Display', serif;
+}
+
+.dishes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.dish-card h3 {
+  font-size: 24px;
+  margin-bottom: 8px;
+  font-family: 'Playfair Display', serif;
+}
+
+.restaurant-name {
+  color: #ff6b35;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.dish-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 16px 0;
+}
+
+.price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ff6b35;
+}
+
+.status {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status.available {
+  background: #d4edda;
+  color: #155724;
+}
+
+.status.unavailable {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+.dish-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dish-image-preview {
+  width: 100%;
+  height: 180px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.dish-image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.form-text {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #666;
+}

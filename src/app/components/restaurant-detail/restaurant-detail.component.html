@@ -1,0 +1,93 @@
+<div class="restaurant-detail-page">
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading restaurant...</p>
+  </div>
+  
+  <div *ngIf="!loading && restaurant">
+    <div class="restaurant-header">
+      <div class="container">
+        <h1>{{ restaurant.name }}</h1>
+        <p class="cuisine">{{ restaurant.cuisine || 'Various Cuisines' }}</p>
+        <div class="restaurant-meta">
+          <span>⭐ {{ restaurant.rating || 'New' }}</span>
+          <span>⏱️ {{ restaurant.deliveryTime || 30 }} min</span>
+        </div>
+        <p class="description">{{ restaurant.description || 'Delicious food awaits!' }}</p>
+      </div>
+    </div>
+    
+    <div class="container">
+      <h2 class="section-title">Menu</h2>
+      
+      <div class="loading" *ngIf="dishesLoading">
+        <div class="spinner"></div>
+        <p>Loading menu...</p>
+      </div>
+      
+      <!-- Always show dishes grid if dishes exist, regardless of loading state -->
+      <div class="dishes-grid" *ngIf="dishes && dishes.length > 0">
+        <div class="dish-card" *ngFor="let dish of dishes; trackBy: trackByDishId">
+          <div class="dish-image">
+            <img *ngIf="dish.image" [src]="dish.image" [alt]="dish.name" />
+            <span *ngIf="!dish.image" class="image-placeholder">🍲</span>
+          </div>
+          <div class="dish-info">
+            <h3>{{ dish.name }}</h3>
+            <p class="dish-description">{{ dish.description || 'Delicious dish' }}</p>
+            <div class="dish-footer">
+              <span class="price">₹ {{ formatPrice(dish.price) }}</span>
+              <div class="quantity-controls-wrapper" *ngIf="dish.isAvailable !== false">
+                <!-- Show Add button when quantity is 0 -->
+                <button 
+                  type="button"
+                  class="btn-add-cart"
+                  *ngIf="getDishQuantity(dish._id) === 0"
+                  (click)="incrementQuantity(dish._id); $event.stopPropagation()"
+                >
+                  Add
+                </button>
+                
+                <!-- Show quantity controls when item is in cart -->
+                <div class="quantity-group" *ngIf="getDishQuantity(dish._id) > 0">
+                  <button 
+                    type="button"
+                    class="btn-quantity btn-minus"
+                    (click)="decrementQuantity(dish._id); $event.stopPropagation()"
+                  >
+                    <span class="icon-minus">−</span>
+                  </button>
+                  <div class="quantity-display">
+                    {{ getDishQuantity(dish._id) }}
+                  </div>
+                  <button 
+                    type="button"
+                    class="btn-quantity btn-plus"
+                    (click)="incrementQuantity(dish._id); $event.stopPropagation()"
+                  >
+                    <span class="icon-plus">+</span>
+                  </button>
+                </div>
+              </div>
+              <div class="unavailable-badge" *ngIf="dish.isAvailable === false">
+                Unavailable
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="empty-state" *ngIf="!dishesLoading && (!dishes || dishes.length === 0)">
+        <p>No dishes available at this restaurant.</p>
+        <p class="empty-hint">Please add dishes through the admin panel.</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="error-state" *ngIf="!loading && !restaurant">
+    <div class="container">
+      <p>Restaurant not found.</p>
+      <a routerLink="/restaurants" class="btn btn-primary">Back to Restaurants</a>
+    </div>
+  </div>
+</div>

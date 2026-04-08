@@ -1,0 +1,103 @@
+<div class="hero-section">
+  <div class="hero-background">
+    <div class="floating-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+      <div class="shape shape-4"></div>
+    </div>
+  </div>
+  
+  <div class="hero-content animate-fade-in-up">
+    <div class="hero-text">
+      <h1 class="hero-title">
+        <span class="title-line">Delicious Food</span>
+        <span class="title-line">Delivered to Your Door</span>
+      </h1>
+      <p class="hero-subtitle">
+        Experience the finest cuisine from top restaurants in your city. 
+        Order now and enjoy fresh, hot meals delivered fast!
+      </p>
+      <div class="hero-buttons">
+        <a *ngIf="!isAuthenticated" routerLink="/signup" class="btn btn-primary btn-large animate-scale-in">
+          Get Started
+        </a>
+        <a *ngIf="isAuthenticated" routerLink="/restaurants" class="btn btn-primary btn-large animate-scale-in">
+          Browse Restaurants
+        </a>
+        <a routerLink="/restaurants" class="btn btn-secondary btn-large animate-scale-in" style="animation-delay: 0.2s;">
+          Order Now
+        </a>
+      </div>
+    </div>
+    
+    <div class="hero-image animate-float">
+      <div class="food-illustration">
+        <div class="food-item">🍕</div>
+        <div class="food-item">🍔</div>
+        <div class="food-item">🍜</div>
+        <div class="food-item">🍰</div>
+        <div class="food-item">🍣</div>
+        <div class="food-item">🌮</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="scroll-indicator animate-pulse">
+    <span>Scroll Down</span>
+    <div class="scroll-arrow">↓</div>
+  </div>
+</div>
+
+<section class="features-section">
+  <div class="container">
+    <h2 class="section-title animate-fade-in">Why Choose Foody?</h2>
+    <div class="features-grid">
+      <div class="feature-card stagger-item">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon">🚀</div>
+        </div>
+        <h3>Fast Delivery</h3>
+        <p>Get your food delivered in 30 minutes or less</p>
+      </div>
+      <div class="feature-card stagger-item">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon">🍽️</div>
+        </div>
+        <h3>Fresh Meals</h3>
+        <p>Only the freshest ingredients from trusted restaurants</p>
+      </div>
+      <div class="feature-card stagger-item">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon">💳</div>
+        </div>
+        <h3>Easy Payment</h3>
+        <p>Secure and hassle-free payment options</p>
+      </div>
+      <div class="feature-card stagger-item">
+        <div class="feature-icon-wrapper">
+          <div class="feature-icon">⭐</div>
+        </div>
+        <h3>Top Rated</h3>
+        <p>Curated selection of the best restaurants in town</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-content animate-fade-in-up">
+      <h2 class="cta-title">Ready to Order?</h2>
+      <p class="cta-text">Join thousands of satisfied customers and start ordering today!</p>
+      <div class="cta-buttons">
+        <a *ngIf="!isAuthenticated" routerLink="/signup" class="btn btn-primary btn-large">
+          Sign Up Now
+        </a>
+        <a *ngIf="isAuthenticated" routerLink="/restaurants" class="btn btn-primary btn-large">
+          Browse Menu
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

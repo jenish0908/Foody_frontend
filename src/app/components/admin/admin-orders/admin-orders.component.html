@@ -1,0 +1,94 @@
+<div class="admin-orders">
+  <h1 class="page-title">Manage Orders</h1>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="orders-list" *ngIf="!loading && orders && orders.length > 0">
+    <div class="order-card card" *ngFor="let order of orders; trackBy: trackByOrderId">
+
+      <div class="order-header">
+        <div>
+          <h3>Order #{{ order._id.slice(-6) }}</h3>
+          <p class="order-info">
+            Customer: {{ order.user.name }} ({{ order.user.email }})<br>
+            <span *ngIf="order.contactPhone" class="customer-phone">📞 Contact: {{ order.contactPhone }}</span>
+            <span *ngIf="!order.contactPhone && order.user.phone" class="customer-phone">📞 Profile: {{ order.user.phone }}</span>
+            <span *ngIf="!order.contactPhone && !order.user.phone" class="no-phone">📞 No phone provided</span><br>
+            Restaurant: {{ order.restaurant.name }}<br>
+            Date: {{ formatDate(order.createdAt) }}
+          </p>
+        </div>
+        <div class="order-status-control">
+          <label>Status:</label>
+          <select class="form-control status-select" [value]="order.status" (change)="updateStatus(order._id, $event)">
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="preparing">Preparing</option>
+            <option value="out_for_delivery">Out for Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="order-items">
+        <h4>Items:</h4>
+        <div class="order-item" *ngFor="let item of order.items">
+          <span>{{ item.dish.name }} x{{ item.quantity }}</span>
+          <span>₹ {{ getItemTotal(item) }}</span>
+        </div>
+      </div>
+
+      <div class="order-footer">
+        <div class="delivery-address">
+          <strong>Delivery Address:</strong> {{ order.deliveryAddress }}
+        </div>
+
+        <div class="order-note" *ngIf="order.orderNote">
+          <strong>Note:</strong> <span class="note-text">{{ order.orderNote }}</span>
+        </div>
+
+        <!-- Delivery Boy Section -->
+        <div class="delivery-person-section">
+
+          <!-- Display mode -->
+          <div *ngIf="!assigningOrder[order._id]" class="delivery-person-display">
+            <strong>Delivery Boy:</strong>
+            <span *ngIf="order.deliveryBoy" class="delivery-name">
+              🚴 {{ order.deliveryBoy.name }}
+              <span class="delivery-phone">📞 {{ order.deliveryBoy.phone }}</span>
+            </span>
+            <span *ngIf="!order.deliveryBoy" class="not-assigned">Not assigned</span>
+            <button class="btn-assign" type="button" (click)="startAssign(order)">
+              {{ order.deliveryBoy ? 'Change' : 'Assign' }}
+            </button>
+          </div>
+
+          <!-- Assign mode -->
+          <div *ngIf="assigningOrder[order._id]" class="delivery-person-edit">
+            <select class="form-control delivery-select" [(ngModel)]="selectedDeliveryBoy[order._id]">
+              <option value="">-- Select Delivery Boy --</option>
+              <option *ngFor="let boy of availableDeliveryBoys" [value]="boy._id">
+                {{ boy.name }} — {{ boy.phone }}
+              </option>
+            </select>
+            <button class="btn btn-save" type="button" (click)="saveAssign(order._id)">Assign</button>
+            <button class="btn btn-cancel" type="button" (click)="cancelAssign(order._id)">Cancel</button>
+          </div>
+
+        </div>
+
+        <div class="order-total">
+          <strong>Total: ₹ {{ formatPrice(order.totalAmount) }}</strong>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="!loading && orders && orders.length === 0">
+    <p>No orders yet.</p>
+  </div>
+</div>

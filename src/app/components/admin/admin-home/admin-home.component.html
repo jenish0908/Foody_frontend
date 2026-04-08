@@ -1,0 +1,180 @@
+<div class="admin-home">
+  <div class="page-header">
+    <h1>Dashboard Analytics</h1>
+    <button class="btn-refresh" (click)="loadAnalytics()" [disabled]="loading">
+      <span>🔄</span> Refresh
+    </button>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading analytics...</p>
+  </div>
+
+  <div *ngIf="!loading && analytics" class="analytics-content">
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+          👥
+        </div>
+        <div class="stat-info">
+          <h3>{{ analytics.totals?.users || 0 }}</h3>
+          <p>Total Users</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+          🍽️
+        </div>
+        <div class="stat-info">
+          <h3>{{ analytics.totals?.restaurants || 0 }}</h3>
+          <p>Total Restaurants</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+          🍲
+        </div>
+        <div class="stat-info">
+          <h3>{{ analytics.totals?.dishes || 0 }}</h3>
+          <p>Total Dishes</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b, #38f9d7);">
+          📦
+        </div>
+        <div class="stat-info">
+          <h3>{{ analytics.totals?.orders || 0 }}</h3>
+          <p>Total Orders</p>
+        </div>
+      </div>
+
+      <div class="stat-card revenue-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a, #fee140);">
+          💰
+        </div>
+        <div class="stat-info">
+          <h3>₹ {{ formatPrice(analytics.revenue?.total) }}</h3>
+          <p>Total Revenue</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #30cfd0, #330867);">
+          📊
+        </div>
+        <div class="stat-info">
+          <h3>₹ {{ formatPrice(analytics.revenue?.average) }}</h3>
+          <p>Average Order Value</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts and Details Grid -->
+    <div class="details-grid">
+      <!-- Order Status Breakdown -->
+      <div class="detail-card">
+        <h2>Order Status Breakdown</h2>
+        <div class="status-list">
+          <div class="status-item" *ngFor="let status of getOrderStatuses()">
+            <div class="status-bar">
+              <div 
+                class="status-fill" 
+                [style.width.%]="getStatusPercentage(status.key)"
+                [style.background]="getStatusColor(status.key)"
+              ></div>
+            </div>
+            <div class="status-info">
+              <span class="status-label">{{ formatStatus(status.key) }}</span>
+              <span class="status-count">{{ status.value }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restaurant Status -->
+      <div class="detail-card">
+        <h2>Restaurant Status</h2>
+        <div class="status-breakdown">
+          <div class="breakdown-item">
+            <div class="breakdown-icon" style="background: #10b981;">✓</div>
+            <div class="breakdown-info">
+              <h3>{{ analytics.restaurants?.active || 0 }}</h3>
+              <p>Active Restaurants</p>
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-icon" style="background: #ef4444;">✕</div>
+            <div class="breakdown-info">
+              <h3>{{ analytics.restaurants?.inactive || 0 }}</h3>
+              <p>Inactive Restaurants</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dish Status -->
+      <div class="detail-card">
+        <h2>Dish Status</h2>
+        <div class="status-breakdown">
+          <div class="breakdown-item">
+            <div class="breakdown-icon" style="background: #10b981;">✓</div>
+            <div class="breakdown-info">
+              <h3>{{ analytics.dishes?.available || 0 }}</h3>
+              <p>Available Dishes</p>
+            </div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-icon" style="background: #ef4444;">✕</div>
+            <div class="breakdown-info">
+              <h3>{{ analytics.dishes?.unavailable || 0 }}</h3>
+              <p>Unavailable Dishes</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Restaurants -->
+      <div class="detail-card">
+        <h2>Top Restaurants</h2>
+        <div class="top-list" *ngIf="analytics.topRestaurants && analytics.topRestaurants.length > 0">
+          <div class="top-item" *ngFor="let restaurant of analytics.topRestaurants; let i = index">
+            <div class="top-rank">#{{ i + 1 }}</div>
+            <div class="top-info">
+              <h4>{{ restaurant.restaurantName }}</h4>
+              <p>{{ restaurant.orderCount }} orders • ₹ {{ formatPrice(restaurant.totalRevenue) }}</p>
+            </div>
+          </div>
+        </div>
+        <p class="empty-message" *ngIf="!analytics.topRestaurants || analytics.topRestaurants.length === 0">
+          No orders yet
+        </p>
+      </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="detail-card full-width">
+      <h2>Recent Orders</h2>
+      <div class="recent-orders" *ngIf="analytics.recentOrders && analytics.recentOrders.length > 0">
+        <div class="order-row" *ngFor="let order of analytics.recentOrders">
+          <div class="order-id">#{{ order._id.slice(-6) }}</div>
+          <div class="order-customer">{{ order.user?.name || 'N/A' }}</div>
+          <div class="order-restaurant">{{ order.restaurant?.name || 'N/A' }}</div>
+          <div class="order-amount">₹ {{ formatPrice(order.totalAmount) }}</div>
+          <div class="order-status" [style.color]="getStatusColor(order.status)">
+            {{ formatStatus(order.status) }}
+          </div>
+          <div class="order-date">{{ formatDate(order.createdAt) }}</div>
+        </div>
+      </div>
+      <p class="empty-message" *ngIf="!analytics.recentOrders || analytics.recentOrders.length === 0">
+        No recent orders
+      </p>
+    </div>
+  </div>
+</div>
